@@ -15,5 +15,6 @@ terraform.tfstate*
 *.tfplan
 crash.log
 
-# General files
-*.png
+
+# Local screenshots not intended for version control
+/2026-11-21_20-06.png

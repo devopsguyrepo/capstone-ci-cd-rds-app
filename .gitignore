@@ -15,3 +15,5 @@ terraform.tfstate*
 *.tfplan
 crash.log
 
+# General files
+*.png

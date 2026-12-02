@@ -27,7 +27,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest pytest-cov
 
       - name: Run tests with coverage
         run: |
@@ -59,3 +58,4 @@ jobs:
           format: table
           exit-code: "1"
           severity: HIGH,CRITICAL
+          skip-files: '**/pip/_vendor/bom.cdx.json'

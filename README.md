@@ -1,336 +1,136 @@
 # Capstone CI/CD RDS Application
 
-Complete DevOps Pipeline: GitHub Actions → Terraform → AWS ECS/ECR/RDS → CloudWatch
+A collaborative Cloud / DevOps project demonstrating containerization, Infrastructure as Code, CI/CD automation, and deployment on AWS.
 
-## 📌 Overview
+## Project Overview
 
-This project implements a fully automated CI/CD pipeline and cloud‑native deployment of a Flask-based web application with PostgreSQL. The solution follows modern DevOps best practices, using:
+This project is a Flask-based user-management application with a PostgreSQL database and a lightweight web dashboard.
 
-- **GitHub Actions** for CI/CD
-- **Terraform** for Infrastructure-as-Code
-- **AWS ECS + ECR + RDS** for hosting
-- **CloudWatch** for logs and monitoring
-- **Docker** for containerization
-- **PostgreSQL** local + AWS RDS
-- **Automated testing, code scanning, and deployment**
+The original team project demonstrated an end-to-end deployment approach using Docker, Terraform, and AWS services. The application was deployed on Amazon ECS Fargate and made accessible through an Application Load Balancer, with Amazon RDS providing persistent database storage and CloudWatch supporting logging and monitoring.
 
-This repository demonstrates end-to-end automation from code → test → scan → deploy.
+### Key Technologies
 
----
+- **Application:** Python, Flask, PostgreSQL.
+- **Containerization:** Docker.
+- **Infrastructure as Code:** Terraform.
+- **CI/CD:** GitHub Actions.
+- **AWS:** Amazon ECR, ECS Fargate, RDS PostgreSQL, Application Load Balancer.
+- **Monitoring and Logging:** Amazon CloudWatch.
+- **Security:** Trivy container vulnerability scanning.
 
-## 🖼 Architecture Diagram
+## Application Features
 
-![Application Architecture](images/diagram.png)
+- **User management API:** Create users, retrieve all users, and retrieve individual users.
+- **Health check:** Endpoint that verifies application and database connectivity.
+- **Web dashboard:** Create users and view the existing user list.
+- **Database:** PostgreSQL persistence with automated table initialization.
+- **Automated testing:** Pytest-based tests for application endpoints.
 
----
+### API Endpoints
 
-## 🚀 Target Architecture
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Serves the web dashboard |
+| GET | `/health` | Checks database connectivity |
+| GET | `/users` | Retrieves all users |
+| GET | `/users/<id>` | Retrieves a user by ID |
+| POST | `/users` | Creates a new user |
+
+## Individual Contributions
+
+My primary contributions to the collaborative project focused on:
+
+- **AWS deployment:** Working on application deployment and configuration of supporting AWS infrastructure.
+- **Infrastructure as Code:** Developing and maintaining Terraform configurations for AWS resources.
+- **Monitoring and logging:** Configuring and validating CloudWatch logging and monitoring.
+- **Troubleshooting:** Investigating infrastructure, deployment, application configuration, and database connectivity issues.
+
+The original team deployment used the AWS account managed by our team lead, Varun. This repository preserves the collaborative project and its original development history.
+
+## Ongoing Portfolio Improvements
+
+I am continuing to improve the repository as an individual portfolio project, focusing on security, maintainability, and a separate deployment in my own AWS account.
+
+Current improvements include:
+
+- Removing hardcoded credentials and improving secret management.
+- Hardening the Docker image and build configuration.
+- Improving GitHub Actions workflow reliability.
+- Integrating automated container vulnerability scanning with Trivy.
+- Preparing a separate AWS deployment using my own AWS account.
+
+The active public GitHub Actions workflow currently focuses on continuous integration and security validation. It runs automated tests, builds the Docker image, and performs Trivy vulnerability scans.
+
+Application-library HIGH and CRITICAL vulnerability findings fail the workflow. Operating-system HIGH and CRITICAL findings are reported but currently do not fail CI.
+
+**AWS deployment and Terraform execution are not currently enabled in the active workflow.** They will be introduced separately as part of the personal AWS deployment.
+
+## Architecture
+
+The following diagram represents the **original team deployment architecture**, not the current portfolio workflow.
 
 ```mermaid
 flowchart LR
-    Dev1[Varun Developer]
-    Dev2[Richard Developer]
-    
-    subgraph GitHub["GitHub"]
-        Repo[Repo: container-orchestration-advanced]
-        Actions[GitHub Actions CI/CD Pipeline]
+    Users[Application Users]
+
+    subgraph GitHub["GitHub - Team Repository"]
+        Repo[Source Code]
+        Actions[GitHub Actions]
     end
-    
-    subgraph AWS["AWS Cloud (ca-central-1)"]
-        subgraph VPC["VPC (default or custom)"]
-            ALB[Application Load Balancer :80]
+
+    subgraph AWS["AWS Cloud - Original Team Environment"]
+        ECR[Amazon ECR]
+
+        subgraph VPC["Default VPC"]
+            ALB[Application Load Balancer]
             ECS[ECS Fargate Service]
-            RDS[(Amazon RDS PostgreSQL)]
+            RDS[(RDS PostgreSQL)]
         end
-        CWLogs[CloudWatch Logs]
-        CWMon[CloudWatch Metrics]
+
+        CW[CloudWatch Logs and Metrics]
     end
-    
-    Users --> ALB --> ECS
-    ECS -->|Flask API calls| RDS
-    Dev1 -->|feature branches, commits, PRs| Repo
-    Dev2 -->|feature branches, commits, PRs| Repo
-    Repo -->|push or PR merge to main| Actions
-    Actions -->|Build, Test, Coverage| Actions
-    Actions -->|Scan Code/Image| Actions
-    Actions -->|Push Docker image to ECR| ECS
-    Actions -->|Terraform apply updates ECS/RDS/ALB| AWS
-    ECS -->|container logs| CWLogs
-    ECS -->|CPU, RAM, status| CWMon
-    RDS -->|DB metrics| CWMon
+
+    Terraform[Terraform]
+
+    Users --> ALB
+    ALB --> ECS
+    ECS --> RDS
+
+    Repo --> Actions
+    Actions -->|Build and push image| ECR
+    Actions -->|Apply infrastructure| Terraform
+    Terraform -->|Provision and update| AWS
+    ECR -->|Image pulled by ECS| ECS
+
+    ECS -->|Container logs| CW
+    RDS -->|Database metrics| CW
 ```
 
----
+The original deployment used Terraform to manage AWS infrastructure, ECR to store container images, ECS Fargate to run the application, RDS PostgreSQL for persistent data, and CloudWatch for monitoring and logging.
 
-## 🗂️ Repository Structure
+GitHub Actions handled the original deployment process, including infrastructure provisioning, container image publishing, and ECS task definition updates.
 
-```
-capstone-ci-cd-rds-app/
-├── web_app.py              # Flask application (API + frontend)
-├── requirements.txt        # Python dependencies
-├── Dockerfile              # Container image definition
-├── docker-compose.yml      # Local dev stack (app + Postgres)
-├── init.sql                # DB init script for local Postgres
-├── tests/
-│   ├── test_health.py      # /health API tests
-│   └── test_users.py       # /users API tests
-└── infra/                  # Terraform IaC for AWS
-    ├── main.tf
-    ├── variables.tf
-    ├── outputs.tf
-    ├── ecr.tf
-    ├── ecs.tf
-    ├── rds.tf
-    ├── security.tf
-    ├── iam.tf
-    ├── logs.tf
-    └── network.tf
+## Current CI Workflow
+
+The active public GitHub Actions workflow focuses on continuous integration and security validation. It does not currently deploy to AWS.
+
+```mermaid
+flowchart TD
+    A[Code Push or Pull Request] --> B[GitHub Actions]
+    B --> C[Source Checkout]
+    C --> D[Python Tests and Coverage]
+    D --> E[Docker Image Build]
+    E --> F[Trivy Library Scan]
+    F --> G[Trivy OS Package Scan]
+    G --> H[CI Results]
 ```
 
----
-
-## 🧪 Application Features & Requirements
-
-### 1. Backend APIs (Flask)
-
-| Endpoint | Function |
-|----------|----------|
-| GET `/health` | Health check |
-| GET `/users` | List users |
-| GET `/users/<id>` | Get user by ID |
-| POST `/users` | Create a user |
-
-### 2. Frontend
-
-Served via `templates/index.html`
-
-Includes:
-- User creation form
-- User list table
-- Health status display
-
-### 3. Database
-
-- **Local:** PostgreSQL via docker-compose + init.sql
-- **Production:** RDS PostgreSQL managed by Terraform
-
----
-
-## 🛠️ Infrastructure as Code (Terraform)
-
-Terraform provisions:
-
-| Component | Description |
-|-----------|-------------|
-| ✔️ **AWS ECR** | Stores versioned Docker images. |
-| ✔️ **AWS ECS (Fargate)** | Runs the Flask app in a container. |
-| ✔️ **Application Load Balancer** | Public entry point (:80). |
-| ✔️ **RDS PostgreSQL** | Production DB with subnet group and SG rules. |
-| ✔️ **CloudWatch Logging** | Captures container stdout/stderr. |
-| ✔️ **IAM roles** | For ECS task execution and ECR access. |
-| ✔️ **Remote State Backend** | S3 bucket + DynamoDB lock table |
-
-This ensures collaborative and safe IaC workflows.
-
----
-
-## 🔄 CI/CD Pipeline (GitHub Actions)
-
-### Triggers
-
-```yaml
-on:
-  push:
-    branches: [ main, "feature/**" ]
-  pull_request:
-    branches: [ main ]
-```
-
-### Pipeline Stages
-
-1. **Source**
-   - Checkout code each job.
-
-2. **Build + Test**
-   - Install Python dependencies
-   - Run pytest with coverage
-   - Generate coverage.xml
-
-3. **Code Scanning**
-   - Build Docker image → Scan using Trivy.
-
-4. **Deploy** (only on main branch)
-   - Configure AWS credentials
-   - Login to ECR
-   - Build & push Docker image
-   - Run Terraform apply (infra updates ECS with new image tag)
-
-**Result:** Full automation from commit → deploy.
-
----
-
-## 📊 Monitoring & Logging
-
-### CloudWatch Logs
-- ECS task uses `awslogs` driver → sends all app logs.
-
-### CloudWatch Metrics
-- ECS CPU/memory usage
-- ECS task count
-- ALB request count & errors
-- RDS metrics (CPU, storage, connections)
-
-### Demonstration
-1. Create users via UI
-2. Confirm logs update
-3. Show ECS/RDS dashboards to professor
-
----
-
-## ▶️ Local Development
-
-Start local environment:
-```bash
-docker-compose up --build
-```
-
-Run tests locally:
-```bash
-pytest --cov=web_app
-```
-
-Open app:
-```bash
-http://localhost:5000
-```
-
-"Demo change for CI"
-
-
-## 🚧 Challenges Faced & How We Overcame Them
-
-### 1. Database Initialization Failure (Internal Server Error at /users)
-
-**Challenge:**
-When accessing `/users`, the application returned `500 Internal Server Error`. Logs showed:
-```
-psycopg2.errors.UndefinedTable: relation "users" does not exist.
-```
-
-**Cause:**
-The RDS database did not automatically create the `users` table after deployment.
-
-**Solution:**
-- Implemented database auto-initialization using an environment-controlled hook in `web_app.py`.
-- Created a consistent `init.sql` to ensure the schema exists in both local Docker and AWS RDS.
-- Added `INIT_DB_ON_STARTUP=true` in ECS to run `init_db()` on container startup.
-
-**Outcome:**
-Application now boots with the required table already created, preventing runtime database errors.
-
----
-
-### 2. Flask 3.x Deprecation: before_first_request Removed
-
-**Challenge:**
-Tests failed in CI pipeline with:
-```
-AttributeError: 'Flask' object has no attribute 'before_first_request'.
-```
-
-**Cause:**
-Flask 3.x removed the `before_first_request` decorator that previous versions used for boot-time initialization.
-
-**Solution:**
-- Removed the deprecated decorator.
-- Replaced with a safer import-time initialization triggered via environment variable (`INIT_DB_ON_STARTUP`).
-- Ensured test suite imports do not initialize external resources.
-
-**Outcome:**
-CI tests run without errors, and production still initializes the DB correctly.
-
----
-
-### 3. CI/CD Pipeline Deployment Issues
-
-**Challenge:**
-Pipeline initially failed due to incorrect workflow syntax and missing Terraform environment variables.
-
-**Cause:**
-The deployment workflow lacked proper ECR login, Terraform variable passing, and had a broken structure.
-
-**Solution:**
-- Rewrote the entire `ci-cd.yml` pipeline to:
-  - Add proper ECR authentication
-  - Configure Terraform with dynamic `TF_VAR_image_tag`
-  - Split stages into Source/Test → Security Scan → Deploy
-- Validated with GitHub Actions and Terraform.
-
-**Outcome:**
-The pipeline now builds, tests, scans, deploys infrastructure and updates ECS automatically on every main merge.
-
----
-
-### 4. Destroying Infrastructure Manually
-
-**Challenge:**
-Initially, AWS resources (VPC, RDS, ALB, ECS, ECR, IAM) had to be destroyed manually.
-
-**Cause:**
-No automated teardown existed, which slowed down iteration.
-
-**Solution:**
-- Introduced a dedicated `destroy.yml` workflow triggered manually via GitHub UI.
-- Added confirmation step (type "destroy") to avoid accidental deletions.
-
-**Outcome:**
-Infrastructure can now be safely torn down with a single GitHub Action.
-
----
-
-### 5. Difficulty Running SQL Commands from AWS RDS Console
-
-**Challenge:**
-AWS Console showed "No databases that support query editor" for RDS.
-
-**Cause:**
-The Query Editor only works for Aurora Serverless, not for standard PostgreSQL instances.
-
-**Solution:**
-- Connected using EC2 Bastion → `psql` or used local `psql` via SSH tunnel.
-- Validated tables and ensured schema creation.
-
-**Outcome:**
-Reliable access to RDS for debugging and validation.
-
----
-
-### 6. ECS Task Failing Due to Wrong Environment Variables
-
-**Challenge:**
-Containers failed health checks and crashed due to missing environment variables required to connect to RDS.
-
-**Cause:**
-Terraform ECS task definition did not pass DB credentials into the container.
-
-**Solution:**
-- Added sensitive variables via Terraform → ECS task definition.
-- Defined environment variables: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `INIT_DB_ON_STARTUP`.
-
-**Outcome:**
-Containers now connect to RDS successfully and remain healthy.
-
----
-
-### 7. Delayed RDS Spin-Up Causing Early Application Failures
-
-**Challenge:**
-RDS instances take multiple minutes to initialize, causing ECS tasks to fail during early attempts.
-
-**Solution:**
-- Implemented database retry logic through Flask health checks.
-- Ensured application gracefully handles temporary DB unavailability.
-- Added Auto-Init only on successful DB connection.
-
-**Outcome:**
-Deployment stabilizes even when database initialization is slow.
+Current workflow activities:
+
+1. **Source checkout:** Retrieves the repository code.
+2. **Build and test:** Installs Python dependencies and runs automated tests with coverage reporting.
+3. **Docker image build:** Builds the application container image.
+4. **Application dependency scanning:** Uses Trivy to identify vulnerabilities in application libraries. HIGH and CRITICAL findings fail the workflow.
+5. **Operating-system package scanning:** Uses Trivy to identify OS package vulnerabilities. Findings are reported but are currently non-blocking.
+
+The original AWS deployment workflow is preserved in the repository's development history under `docs/workflows-archive/`. The current CI workflow remains separate while I prepare the infrastructure and secure AWS access for my personal deployment.

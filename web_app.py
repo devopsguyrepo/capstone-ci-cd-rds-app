@@ -6,11 +6,16 @@ app = Flask(__name__)
 
 
 def get_db_connection():
+    db_password = os.getenv("DB_PASSWORD")
+
+    if not db_password:
+        raise RuntimeError("DB_PASSWORD environment variable is not configured")
+
     conn = psycopg2.connect(
         host=os.getenv("DB_HOST", "db"),
         dbname=os.getenv("DB_NAME", "userdb"),
         user=os.getenv("DB_USER", "appuser"),
-        password=os.getenv("DB_PASSWORD", "SuperSecureP@ssw0rd123"),
+        password=db_password,
     )
     return conn
 
@@ -49,8 +54,9 @@ def health():
         cur.close()
         conn.close()
         return jsonify({"status": "healthy"}), 200
-    except Exception as e:
-        return jsonify({"status": "unhealthy", "error": str(e)}), 500
+    except Exception:
+        app.logger.exception("Database health check failed")
+        return jsonify({"status": "unhealthy"}), 500
 
 
 @app.route("/users", methods=["GET"])
